@@ -1,6 +1,10 @@
 # Steam 哨兵（dsh-steam-sentry）
 
+![Steam 哨兵封面](assets/cover.png)
+
 Steam 工坊 mod 的「下载即检查」哨兵：盯着 Steam 工坊的下载/更新，先取回 mod 标题与所属游戏，再静态扫描刚下载的内容目录，发现可疑特征就弹一张 Windows 卡片，并把记录留在「设置 → Steam 哨兵」里。
+
+31 秒介绍视频在 [Releases](https://github.com/shiliman/dsh-steam-sentry/releases)，封面与社交预览图在 `assets/`。
 
 ## 它做什么
 
