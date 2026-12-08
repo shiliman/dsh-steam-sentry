@@ -714,6 +714,10 @@ export function apply(ctx, rawConfig = {}) {
   }
 
   async function pushAlert(alert) {
+    if (!settings.enabled && !alert.test) {
+      log({ evt: 'alert-skipped-master-off', pfid: alert.pfid, severity: alert.severity })
+      return null
+    }
     state.alerts.unshift(alert)
     state.alerts = state.alerts.slice(0, 120)
     state.stats.alerts += 1
@@ -931,6 +935,7 @@ export function apply(ctx, rawConfig = {}) {
   }
 
   function announceDownload(item, rec) {
+    if (!settings.enabled) return
     const now = Date.now()
     const cooldown = Math.max(5, settings.dedupeMin) * 60 * 1000
     if (rec.announcedAt && now - rec.announcedAt < cooldown) return

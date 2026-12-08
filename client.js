@@ -321,6 +321,28 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const toggleMaster = async (value) => {
+        setBusy(true)
+        setStatus('处理中…')
+        try {
+          const response = await fetch(API + '/config', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ settings: { enabled: value } }),
+          })
+          if (!response.ok) throw new Error('HTTP ' + response.status)
+          const result = await response.json()
+          setSettings(result.settings)
+          setSaved(result.settings)
+          setStatus(value ? '总开关已开：开始监测、扫描与提醒。' : '总开关已关：不检测、不扫描、不弹任何卡片。')
+          refresh()
+        } catch (cause) {
+          setStatus('切换失败：' + String(cause))
+        } finally {
+          setBusy(false)
+        }
+      }
+
       const alerts = (data && data.alerts ? data.alerts : []).slice(0, 20)
 
       return h('div', { style: page },
@@ -341,11 +363,35 @@ window.__ModuleLoader__.load({
         h(Section, { title: '当前状态', hint: '数据来自本机 Steam 目录与日志，每 ' + (data ? data.settings.intervalSec : settings.intervalSec) + ' 秒刷新一次。' },
           h(StatusCard, { data, error })),
 
-        h(Section, { title: '运行控制', hint: '总开关与轮询节奏。关掉后不检测、不弹窗，历史记录保留。' },
-          h(Field, { title: '启用监测', desc: '关掉后不再轮询 Steam，也不会弹窗' },
-            h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', color: 'var(--dsw-alias-label-primary)', fontSize: '13px', cursor: 'pointer' } },
-              h('input', { type: 'checkbox', checked: Boolean(settings.enabled), onChange: (event) => patch({ enabled: event.target.checked }) }),
-              settings.enabled ? '开' : '关')),
+        h('div', {
+          style: {
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap',
+            padding: '14px 16px', borderRadius: '10px',
+            background: settings.enabled ? 'var(--dsw-alias-bg-layer-2)' : 'var(--dsw-alias-bg-layer-1)',
+            border: '1px solid ' + (settings.enabled ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-border-l1)'),
+          },
+        },
+          h('div', { style: { display: 'grid', gap: '4px', minWidth: 0 } },
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+              h('span', { style: { color: 'var(--dsw-alias-label-primary)', fontSize: '15px', fontWeight: 600 } }, '总开关'),
+              h('span', {
+                style: {
+                  fontSize: '11.5px', fontWeight: 600, padding: '1px 8px', borderRadius: '999px',
+                  color: settings.enabled ? '#1f8f4e' : 'var(--dsw-alias-label-secondary)',
+                  border: '1px solid ' + (settings.enabled ? '#1f8f4e' : 'var(--dsw-alias-border-l1)'),
+                },
+              }, settings.enabled ? '监测中' : '已关闭')),
+            h('div', { style: hintStyle }, settings.enabled
+              ? '正在监测 Steam 工坊：开始下载会提醒，扫描结果会按级别弹卡。'
+              : '不检测、不扫描、不弹任何卡片；历史记录保留，重新打开即恢复。')),
+          h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', cursor: 'pointer', flexShrink: 0 } },
+            h('input', { type: 'checkbox', checked: Boolean(settings.enabled), disabled: busy, onChange: (event) => toggleMaster(event.target.checked) }),
+            h('span', { style: { color: 'var(--dsw-alias-label-primary)', fontSize: '13px' } }, settings.enabled ? '开' : '关'))),
+
+        h(Section, { title: '当前状态', hint: '数据来自本机 Steam 目录与日志，每 ' + (data ? data.settings.intervalSec : settings.intervalSec) + ' 秒刷新一次。' },
+          h(StatusCard, { data, error })),
+
+        h(Section, { title: '监测节奏', hint: '总开关打开后，按这个节奏轮询 Steam 目录。' },
           h(Field, { title: '检测间隔', desc: '5 – 120 秒；越小越实时，越费 CPU' },
             h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } },
               h('input', {

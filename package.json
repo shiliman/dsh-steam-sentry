@@ -1,14 +1,11 @@
 {
   "name": "dsh-steam-sentry",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Steam 工坊哨兵：下载/更新 mod 时实时检测，扫描可疑可执行体、伪装后缀与脚本下载命令，并弹 Windows 卡片。",
+  "repository": { "type": "git", "url": "git+https://github.com/shiliman/dsh-steam-sentry.git" },
+  "homepage": "https://github.com/shiliman/dsh-steam-sentry#readme",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shiliman/dsh-steam-sentry.git"
-  },
-  "homepage": "https://github.com/shiliman/dsh-steam-sentry",
   "os": [
     "win32"
   ],
