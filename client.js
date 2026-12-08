@@ -332,8 +332,8 @@ window.__ModuleLoader__.load({
           })
           if (!response.ok) throw new Error('HTTP ' + response.status)
           const result = await response.json()
-          setSettings(result.settings)
-          setSaved(result.settings)
+          setSettings(Object.assign({}, settings, { enabled: value }))
+          setSaved(Object.assign({}, saved || result.settings, { enabled: value }))
           setStatus(value ? '总开关已开：开始监测、扫描与提醒。' : '总开关已关：不检测、不扫描、不弹任何卡片。')
           refresh()
         } catch (cause) {
