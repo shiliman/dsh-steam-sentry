@@ -1,0 +1,9 @@
+node_modules/
+state.json
+settings.json
+sentry.log
+*.log
+tmp/
+quarantine/
+.DS_Store
+Thumbs.db
